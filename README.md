@@ -1,97 +1,216 @@
 # Codex light
 
-Codex light is a macOS Electron app for Codex Desktop. It provides a desktop control console and a floating status light that shows what Codex is doing right now.
+Codex light 是一个给 macOS 版 Codex Desktop 使用的桌面辅助工具。它提供一个中文控制台和一个悬浮红绿灯，用来快速启动 Codex、查看 Codex 当前状态、观察额度剩余，并在 Codex 需要你处理时给出更醒目的提示。
 
-The app is unofficial and is not affiliated with OpenAI.
+这是一个非官方项目，与 OpenAI 官方无从属关系。
 
-## Features
+## 适合谁用
 
-- Start, stop, and restart Codex Desktop from a local console.
-- Show a floating always-on-top status light.
-- Map Codex activity to simple colors:
-  - Red: executing.
-  - Flashing red: waiting for permission or manual attention.
-  - Orange: thinking.
-  - Green: finished or idle.
-- Read Codex account quota from the official local app-server interface when available.
-- Fall back to local rollout logs when account quota is not available.
-- Auto-detect common first-run defaults such as Codex app path, Codex log folders, launcher log path, and local proxy ports.
-- Keep voice prompts off by default for shared builds.
+- 经常同时开多个 Codex 对话，想一眼看出它是在思考、执行还是已经完成的人。
+- 希望 Codex 有一个常驻桌面的状态灯，不用频繁切回主窗口确认进度的人。
+- 想从一个控制台里启动、关闭、重启 Codex，并集中查看日志的人。
+- 希望看到 Codex 账号额度剩余，但又不想每次打开账号菜单查看的人。
 
-## Install
+## 核心功能
 
-Download the latest DMG from GitHub Releases, then drag `Codex light.app` into `/Applications`.
+### 1. 中文控制台
 
-Current packaged build:
+打开软件后会出现主控制台，主要包含三块：
 
-- Version: `0.1.3`
-- Platform: macOS arm64
-- Default local port: `19001`
+- `Codex 状态`：显示当前灯色、状态文字、5 小时额度、周额度和重置时间。
+- `Codex 启动控制`：提供启动、关闭、重启、查看状态、读取日志等按钮。
+- `Codex 控制日志`：显示本工具执行命令、连接状态、日志读取结果和错误信息。
 
-## Development
+### 2. 悬浮红绿灯
 
-Requirements:
+软件会创建一个常驻桌面的悬浮状态灯。它默认置顶显示，方便你在写代码、看浏览器或做别的事情时随时观察 Codex 状态。
+
+灯色含义：
+
+| 灯色 | 状态 | 含义 |
+| --- | --- | --- |
+| 红灯 | 执行中 | Codex 正在执行命令、修改文件、跑任务或输出结果。 |
+| 红灯闪烁 | 等待确认 | Codex 正在等你处理权限确认、命令批准或其他人工操作。 |
+| 黄灯 | 思考中 | Codex 正在分析上下文、推理或准备下一步。 |
+| 绿灯 | 已完成 / 空闲 | 当前任务完成，或者 Codex 暂时没有活动。 |
+| 灰灯 | 离线 | 状态服务未连接，或暂时没有读到 Codex 状态。 |
+
+如果同时有多个 Codex 会话在运行，红灯和黄灯旁边会显示数量，用来提示当前有多个活动会话。
+
+### 3. Codex 启动和关闭
+
+控制台提供这些操作：
+
+- `启动 Codex`：启动本机安装的 Codex Desktop。
+- `关闭 Codex`：关闭 Codex 相关进程。
+- `重启 Codex`：先关闭再重新启动 Codex。
+- `查看状态`：检查当前 Codex 是否正在运行。
+- `读取日志`：读取最近的 Codex 日志，辅助判断当前状态。
+
+首次启动时，软件会自动检测常见的 Codex 安装位置：
+
+```text
+/Applications/Codex.app
+~/Applications/Codex.app
+```
+
+如果你的 Codex 安装在其他位置，可以在控制台里手动填写 `Codex App 路径`。
+
+### 4. Codex 额度显示
+
+Codex light 会优先通过 Codex Desktop 本地 app-server 读取官方账号额度。读取成功时，额度来源会显示为 `Codex账户`。
+
+显示内容包括：
+
+- 5 小时额度剩余百分比
+- 周额度剩余百分比
+- 额度重置时间
+- 数据来源：账号接口或日志兜底
+
+如果账号接口暂时不可用，软件会尝试从本地 rollout 日志中读取历史额度信息，并标记为 `日志兜底`。
+
+### 5. 自动检测本机代理
+
+很多用户本机访问服务时会通过代理。Codex light 会在首次运行时自动检测常见本地代理端口：
+
+```text
+127.0.0.1:7890
+127.0.0.1:7897
+127.0.0.1:1087
+127.0.0.1:1080
+```
+
+如果检测到可用端口，会自动填入 HTTP 代理和 ALL 代理。没有检测到时则保持为空，不强制使用代理。
+
+### 6. 语音提醒
+
+软件支持用 macOS 自带的 `say` 播放启动和关闭提示音。
+
+共享版本默认关闭语音提醒，避免下载安装到别人电脑后突然出声。需要时可以在控制台里打开：
+
+- `启动/关闭语音提醒`
+- `语音名称`
+- `启动提示文案`
+- `关闭提示文案`
+
+默认文案是：
+
+```text
+正在启动 Codex
+正在关闭 Codex
+```
+
+### 7. 悬浮窗缩放和额度位置
+
+控制台可以调整：
+
+- `红绿灯缩放比例`：控制悬浮状态灯大小。
+- `额度剩余显示位置`：可选择只显示在控制台、只显示在悬浮窗、两边都显示，或者完全隐藏。
+
+悬浮窗也支持用鼠标滚轮缩放，位置和大小会自动保存。
+
+## 安装使用
+
+### 方式一：下载安装包
+
+从 GitHub Releases 下载最新版 DMG，然后把 `Codex light.app` 拖到 `/Applications`。
+
+当前已打包版本：
+
+- 版本：`0.1.3`
+- 平台：macOS arm64
+- 默认本地端口：`19001`
+
+第一次打开时，macOS 可能提示来自未验证开发者。可以在 `系统设置` 的 `隐私与安全性` 中允许打开。
+
+### 方式二：源码运行
+
+环境要求：
 
 - macOS
-- Node.js 16 or newer
-- Codex Desktop installed at `/Applications/Codex.app` or `~/Applications/Codex.app`
+- Node.js 16 或更新版本
+- 已安装 Codex Desktop
 
-Install dependencies:
+安装依赖：
 
 ```bash
 npm install
 ```
 
-Run the app:
+启动开发版：
 
 ```bash
 npm start
 ```
 
-Run the local status server only:
+只启动本地状态服务：
 
 ```bash
 npm run server
 ```
 
-Build a DMG:
+打包 DMG：
 
 ```bash
 npm run build
 ```
 
-The generated installer is written to `dist/`. Do not commit `dist/`; upload the DMG to a GitHub Release instead.
+打包产物会生成在 `dist/` 目录。`dist/` 不建议提交到 Git 仓库，正式分发时上传到 GitHub Releases。
 
-## Configuration
+## 配置说明
 
-Runtime settings are stored locally at:
+运行时配置保存在本机：
 
 ```text
 ~/.traffic-light-service-config.json
 ```
 
-This file may contain local paths, saved window positions, proxy settings, and voice prompt text. It is intentionally ignored by Git.
+这个文件可能包含本机路径、窗口位置、代理设置和语音文案，所以已经被 `.gitignore` 忽略，不会提交到仓库。
 
-Fresh installs use share-friendly defaults:
+常见配置项：
 
-- Codex app path is auto-detected.
-- Codex rollout and desktop log folders are derived from the current user home directory.
-- Proxy settings are used only when a common local proxy port is reachable.
-- Voice prompts are disabled by default.
-- Default voice text is generic: `正在启动 Codex` and `正在关闭 Codex`.
+| 配置项 | 说明 |
+| --- | --- |
+| Codex 日志文件路径 | 留空时默认读取 `~/.codex/sessions`。 |
+| Codex App 路径 | Codex Desktop 的 `.app` 路径。 |
+| 启动日志路径 | Codex light 自己的启动日志文件位置。 |
+| HTTP 代理 | 传给 Codex 启动环境的 HTTP/HTTPS 代理。 |
+| ALL 代理 | 传给 Codex 启动环境的 ALL_PROXY。 |
+| 不走代理 | 默认包含 `localhost,127.0.0.1,::1`。 |
+| 启动/关闭语音提醒 | 开启后调用 macOS `say`。 |
+| 额度剩余显示位置 | 控制额度是否显示在控制台或悬浮窗。 |
 
-## Project Structure
+## 状态判断逻辑
 
-- `server.js`: local Express/WebSocket server, Codex state parsing, quota reading, and launch control.
-- `main.js`: Electron main process, app windows, floating widget, and window persistence.
-- `public/index.html`: control console UI.
-- `public/widget.html`: floating status widget UI.
-- `public/status-meta.js`: mapping from Codex state to light color and text.
-- `scripts/generate-icon.js`: helper for generating the macOS app icon.
+Codex light 会监听 Codex 本地会话日志，并把日志事件归纳成更容易理解的状态：
 
-## Release Checklist
+- 检测到工具调用、命令执行或文件变更时，显示红灯。
+- 检测到模型正在生成、分析或等待下一步时，显示黄灯。
+- 检测到需要权限确认、用户输入或手动处理时，显示闪烁红灯。
+- 一段时间没有活动后，自动恢复为绿灯。
+- 连接失败、日志不可读或状态服务异常时，显示离线或错误状态。
 
-Before publishing a release:
+## 项目结构
+
+```text
+.
+├── main.js                 # Electron 主进程，负责窗口、悬浮窗、菜单和退出逻辑
+├── server.js               # 本地 Express/WebSocket 服务，负责状态解析、额度读取、Codex 控制
+├── public/
+│   ├── index.html          # 中文控制台页面
+│   ├── widget.html         # 悬浮红绿灯页面
+│   ├── app.js              # 控制台交互逻辑
+│   ├── status-meta.js      # 状态到灯色和文案的映射
+│   └── style.css           # 控制台和悬浮窗样式
+├── build/                  # 图标素材
+├── scripts/                # 图标生成脚本
+├── package.json            # 项目脚本和打包配置
+└── README.md               # 项目中文说明
+```
+
+## 发布检查
+
+发布新版本前建议执行：
 
 ```bash
 node --check server.js
@@ -100,8 +219,26 @@ node --check main.js
 npm run build
 ```
 
-Then upload the generated DMG from `dist/` to GitHub Releases. Keep large release files out of the Git repository.
+确认 DMG 能打开、悬浮窗能显示、WebSocket 状态能刷新后，再上传到 GitHub Releases。
 
-## Attribution
+## 常见问题
 
-This project was adapted from the original `traffic_light` project by `cuiyuyuanZero`, then modified for Codex Desktop workflows.
+### 为什么额度显示为“等待数据”？
+
+可能是 Codex Desktop 没有启动、账号接口暂时不可用，或者本地日志里还没有额度记录。可以先打开 Codex Desktop，再点击控制台里的 `查看状态` 或等待下一次自动刷新。
+
+### 为什么状态灯一直是绿色？
+
+通常表示当前没有检测到正在活动的 Codex 会话。如果你刚开始一个任务，可以等待几秒，或者确认 Codex 日志路径是否正确。
+
+### 为什么红灯一直闪？
+
+这表示软件判断有会话正在等待权限确认或人工处理。可以切回 Codex Desktop，看是否有需要点击允许、确认命令或输入回复的地方。
+
+### 为什么启动 Codex 没反应？
+
+请检查 `Codex App 路径` 是否正确。如果 Codex 不在 `/Applications/Codex.app` 或 `~/Applications/Codex.app`，需要手动填写实际路径。
+
+## 致谢
+
+本项目基于 `cuiyuyuanZero` 的原始 `traffic_light` 项目改造而来，并针对 Codex Desktop 的本地工作流做了状态监控、额度读取、启动控制和中文化适配。
