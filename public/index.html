@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codex light</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header class="app-header">
+    <div class="logo-container">
+      <div class="logo-icon" id="app-logo" aria-hidden="true"></div>
+      <h1 id="main-title">Codex light</h1>
+    </div>
+    <p class="subtitle">启动、状态灯和日志集中管理</p>
+  </header>
+
+  <main class="app-container">
+    <div class="dashboard-grid control-dashboard">
+      <section class="monitor-card" id="codex-monitor">
+        <div class="card-header">
+          <div class="agent-badge codex">Codex 状态</div>
+          <div class="connection-status" id="codex-ws-status">连接中...</div>
+        </div>
+
+        <div class="traffic-light-container">
+          <div class="traffic-light-frame">
+            <div class="light-hole">
+              <div class="light red" id="codex-light-red">
+                <span class="light-label">执行</span>
+              </div>
+              <span class="light-counter" id="codex-counter-red">0</span>
+            </div>
+            <div class="light-hole">
+              <div class="light orange" id="codex-light-orange">
+                <span class="light-label">思考</span>
+              </div>
+              <span class="light-counter" id="codex-counter-orange">0</span>
+            </div>
+            <div class="light-hole">
+              <div class="light green active" id="codex-light-green">
+                <span class="light-label">完成</span>
+              </div>
+              <span class="light-counter" id="codex-counter-green">0</span>
+            </div>
+          </div>
+
+          <div class="state-display">
+            <span class="state-label">当前状态</span>
+            <div class="state-value green-text" id="codex-state-text">执行完毕 / 空闲中</div>
+          </div>
+
+          <div class="quota-panel" id="quota-panel">
+            <div class="quota-row">
+              <span>5 小时额度</span>
+              <strong id="quota-primary">等待数据</strong>
+            </div>
+            <div class="quota-meter">
+              <div class="quota-meter-fill" id="quota-primary-fill"></div>
+            </div>
+            <div class="quota-row subtle">
+              <span>周额度</span>
+              <strong id="quota-secondary">等待数据</strong>
+            </div>
+            <div class="quota-row subtle">
+              <span>重置时间</span>
+              <strong id="quota-reset">-</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card" id="control-panel">
+        <h2>Codex 启动控制</h2>
+        <div class="settings-divider"></div>
+
+        <div class="control-actions">
+          <button type="button" class="btn btn-primary" data-codex-action="start">启动 Codex</button>
+          <button type="button" class="btn btn-secondary" data-codex-action="status">查看状态</button>
+          <button type="button" class="btn btn-secondary" data-codex-action="log">读取日志</button>
+          <button type="button" class="btn btn-warning" data-codex-action="restart">重启 Codex</button>
+          <button type="button" class="btn btn-danger" data-codex-action="stop">关闭 Codex</button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <form class="settings-form" id="config-form">
+          <div class="form-group row">
+            <label for="sync-launch-toggle" class="toggle-label">
+              <span class="title">检测到 Codex 时显示红绿灯</span>
+              <span class="desc">Codex 启动后自动唤起悬浮状态灯</span>
+            </label>
+            <div class="switch">
+              <input type="checkbox" id="sync-launch-toggle">
+              <span class="slider round"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="scale-slider">红绿灯缩放比例 (<span id="scale-value-display">1.0</span>x)</label>
+            <input type="range" id="scale-slider" min="0.4" max="2.0" step="0.1" value="1.0" class="slider-input">
+          </div>
+
+          <div class="form-group">
+            <label for="quota-display-select">额度剩余显示位置</label>
+            <select id="quota-display-select">
+              <option value="app">只显示在控制台</option>
+              <option value="widget">只显示在悬浮窗</option>
+              <option value="both">控制台和悬浮窗都显示</option>
+              <option value="hidden">不显示</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="codex-log-path">Codex 日志文件路径</label>
+            <input type="text" id="codex-log-path" placeholder="默认自动读取 ~/.codex/sessions">
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <h2>启动与语音设置</h2>
+
+          <div class="form-group">
+            <label for="codex-app-path">Codex App 路径</label>
+            <input type="text" id="codex-app-path" placeholder="默认自动检测 /Applications/Codex.app">
+          </div>
+
+          <div class="form-group">
+            <label for="launcher-log-file">启动日志路径</label>
+            <input type="text" id="launcher-log-file" placeholder="默认自动写入 ~/Library/Logs/codex-light-launcher.log">
+          </div>
+
+          <div class="form-grid two">
+            <div class="form-group">
+              <label for="http-proxy">HTTP 代理</label>
+              <input type="text" id="http-proxy" placeholder="自动检测本机代理；留空则不使用代理">
+            </div>
+            <div class="form-group">
+              <label for="all-proxy">ALL 代理</label>
+              <input type="text" id="all-proxy" placeholder="自动检测；留空则不设置 ALL_PROXY">
+            </div>
+          </div>
+
+          <div class="form-grid two compact">
+            <div class="form-group">
+              <label for="proxy-host">代理主机</label>
+              <input type="text" id="proxy-host" placeholder="127.0.0.1">
+            </div>
+            <div class="form-group">
+              <label for="proxy-port">代理端口</label>
+              <input type="text" id="proxy-port" placeholder="7890">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="no-proxy">不走代理</label>
+            <input type="text" id="no-proxy" placeholder="localhost,127.0.0.1,::1">
+          </div>
+
+          <div class="form-group row">
+            <label for="voice-enabled-toggle" class="toggle-label">
+              <span class="title">启动/关闭语音提醒</span>
+              <span class="desc">默认关闭，开启后使用 macOS say 播放自定义提示</span>
+            </label>
+            <div class="switch">
+              <input type="checkbox" id="voice-enabled-toggle">
+              <span class="slider round"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="voice-name">语音名称</label>
+            <input type="text" id="voice-name" placeholder="留空使用系统默认声音">
+          </div>
+
+          <div class="form-group">
+            <label for="start-voice-text">启动提示文案</label>
+            <input type="text" id="start-voice-text" placeholder="正在启动 Codex">
+          </div>
+
+          <div class="form-group">
+            <label for="stop-voice-text">关闭提示文案</label>
+            <input type="text" id="stop-voice-text" placeholder="正在关闭 Codex">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="save-config-btn">保存配置</button>
+            <span id="save-success-msg" class="success-message">配置已保存</span>
+          </div>
+        </form>
+      </section>
+
+      <section class="terminal-card" id="logs-panel">
+        <div class="terminal-header">
+          <div class="terminal-dot red-dot"></div>
+          <div class="terminal-dot yellow-dot"></div>
+          <div class="terminal-dot green-dot"></div>
+          <span class="terminal-title">Codex 控制日志</span>
+          <button class="btn-clear" id="btn-clear-logs">清空</button>
+        </div>
+        <div class="terminal-body" id="log-console">
+          <div class="log-line system-line">[SYSTEM] Codex light 已就绪。</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p id="app-version-label">Codex light v0.1.3</p>
+  </footer>
+
+  <script src="status-meta.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

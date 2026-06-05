@@ -1,0 +1,24 @@
+node_modules/
+dist/
+out/
+
+# Local runtime config and logs
+.config.json
+.traffic-light-service-config.json
+*.log
+
+# macOS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Generated release artifacts
+*.dmg
+*.zip
+*.blockmap
+latest-mac.yml
+builder-debug.yml
+
+# Generated icon intermediates
+build/icon.iconset/
+build/*.tiff
